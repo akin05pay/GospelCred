@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 315">
+<defs>
+<linearGradient id="green" x2="1" y2="1"><stop stop-color="#23685a"/><stop offset="1" stop-color="#04291f"/></linearGradient>
+<linearGradient id="gold" x2="1" y2=".4"><stop stop-color="#c29143"/><stop offset=".5" stop-color="#fff1ba"/><stop offset="1" stop-color="#d1a34e"/></linearGradient>
+</defs>
+<rect width="500" height="315" rx="26" fill="url(#green)"/>
+<circle cx="375" cy="150" r="119" fill="none" stroke="#e6cb8a" opacity=".6"/>
+<g transform="translate(299 62) scale(2.35)"><path fill="url(#gold)" d="M2 22Q17 22 30 31V55Q17 47 2 47ZM62 22Q47 22 34 31V55Q47 47 62 47Z"/><path stroke="#ffe6a8" stroke-width="3" stroke-linecap="round" fill="none" d="M32 19V5M22 20L15 10M42 20L49 10M3 52Q18 52 32 60Q46 52 61 52"/></g>
+<path d="M0 283Q160 303 280 238T500 203V289Q500 315 474 315H26Q0 315 0 289Z" fill="#0e4439"/>
+<path d="M0 283Q160 303 280 238T500 203M14 305Q142 290 265 249T500 262" stroke="url(#gold)" stroke-width="2" fill="none"/>
+<text x="32" y="66" font-family="Georgia,serif" font-size="33" fill="#fff7dc">Gospel Cred</text>
+<rect x="36" y="134" width="67" height="52" rx="10" fill="url(#gold)"/>
+<path stroke="#845a29" stroke-width="2" fill="none" d="M36 150h21l10-16m-31 36h21l10 16m-10-36v20h25v-20H57m46 0H82l-9-16m30 36H82l-9 16"/>
+</svg>
