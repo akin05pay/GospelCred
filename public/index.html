@@ -3,30 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Conheça o cartão Gospel Credit. Saiba quando pedir e como se proteger de cobranças indevidas.">
+<meta name="description" content="Conheça o cartão Gospel Cred. Saiba quando pedir e como se proteger de cobranças indevidas.">
 <meta name="theme-color" content="#fffaf1">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="site.css">
 <script defer src="landing.js"></script>
-<title>Gospel Credit | Fé no coração</title>
+<title>Gospel Cred | Fé no coração</title>
 </head>
 <body id="inicio">
 <header>
-<a class="logo" href="#inicio"><img src="icon.svg" alt="">Gospel Credit</a>
+<a class="logo" href="#inicio"><img src="icon.svg" alt="">Gospel Cred</a>
 <button hidden type="button" aria-pressed="false"><b aria-hidden="true">A+</b> <span>Aumentar letra</span></button>
 </header>
 <main>
 <div class="hero">
 <div class="texto">
 <h1>Fé no coração.<br><em>Amor ao próximo.</em></h1>
-<p>O cartão Gospel Credit vem aí.<br>Assim que você puder pedir o seu, vamos avisar aqui.</p>
-<a class="action" href="#duvidas">Tirar minhas dúvidas <span aria-hidden="true">↓</span></a>
+<p>O cartão Gospel Cred vem aí.<br>Quer receber um aviso quando os pedidos começarem?</p>
+<a class="action" href="#lista">Quero receber o aviso <span aria-hidden="true">↓</span></a>
+<a class="perguntas" href="#duvidas">Tirar dúvidas</a>
 </div>
 <div class="retrato">
 <img class="foto" src="oracao.webp" width="1402" height="1122" alt="Três irmãs de coque oram juntas com a Bíblia aberta no banco da igreja.">
-<img class="cartao" src="cartao.svg" alt="Modelo ilustrativo do cartão Gospel Credit em verde e dourado.">
+<img class="cartao" src="cartao.svg" alt="Modelo ilustrativo do cartão Gospel Cred em verde e dourado.">
 </div>
 </div>
+<section id="lista" tabindex="-1">
+<h2>Lista de interesse</h2>
+<p>É grátis. Você ainda não está pedindo o cartão.</p>
+<form method="post" hidden>
+<label for="email">Seu e-mail</label>
+<input id="email" type="email" maxlength="254" required autocomplete="email" placeholder="nome@exemplo.com">
+<label for="whatsapp">Seu WhatsApp com DDD</label>
+<input id="whatsapp" type="tel" maxlength="24" required autocomplete="tel" placeholder="(11) 91234-5678">
+<input type="text" name="website" autocomplete="off" hidden>
+<label class="consent"><input type="checkbox" required id="consent">Autorizo o Gospel Cred a usar meu e-mail e WhatsApp para me avisar quando o cartão estiver disponível.</label>
+<button type="submit" class="action">Entrar na lista</button>
+</form>
+<p id="status" role="status" tabindex="-1">Aguarde enquanto verificamos a lista.</p>
+<noscript>Ative o JavaScript para entrar na lista.</noscript>
+</section>
 <figure>
 <blockquote>“Amai-vos uns aos outros.”</blockquote>
 <figcaption>João 13:34</figcaption>
@@ -34,7 +50,7 @@
 <section id="duvidas" tabindex="-1">
 <h2>Dúvidas sobre o cartão</h2>
 <h3>Já posso pedir o meu?</h3>
-<p>Ainda não. A data de abertura será publicada nesta página.</p>
+<p>Ainda não. Você pode <a href="#lista">entrar na lista de interesse</a> para receber um aviso.</p>
 <h3>Preciso pagar alguma coisa agora?</h3>
 <p>Não. <strong>Não faça Pix</strong> para reservar o cartão ou liberar crédito.</p>
 <h3>Vou ter crédito garantido?</h3>
