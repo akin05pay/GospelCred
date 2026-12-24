@@ -23,8 +23,8 @@ p{font-size:1.38rem;line-height:1.55;color:#273e36}
 .action span{font-size:1.65rem}
 .action:hover{background:#072f25}
 .retrato{width:49%;position:relative}
-.foto{display:block;width:100%;aspect-ratio:1.26;height:auto;object-fit:cover;border-radius:48% 48% 8% 8% / 42% 42% 10% 10%}
-.cartao{position:absolute;bottom:-6%;left:-5%;width:44%;transform:rotate(-8deg);filter:drop-shadow(0 12px 10px #3a230e44)}
+.foto{display:block;width:100%;aspect-ratio:1.26;height:auto;object-fit:cover;border-radius:6%}
+.cartao{position:absolute;bottom:-8%;left:-4%;width:42%;transform:rotate(-8deg);filter:drop-shadow(0 12px 10px #3a230e44)}
 figure{text-align:center;background:#f4ecdc;padding:2.15rem 5%;color:var(--verde)}
 blockquote{font-size:clamp(1.9rem,3.1vw,3rem);font-style:italic}
 figcaption{color:var(--ouro);font-weight:bold;font-size:1.2rem;margin-top:.65rem}
