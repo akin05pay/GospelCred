@@ -63,7 +63,7 @@ engine = create_engine(
     dburl,
     pool_pre_ping=True,
     **(
-        {"connect_args": {"sslmode": "verify-full", "prepare_threshold": None}}
+        {"connect_args": {"sslmode": "verify-full", "sslrootcert": os.getenv("PGSSLROOTCERT", "system"), "prepare_threshold": None}}
         if dburl.startswith("postgres")
         else {}
     ),

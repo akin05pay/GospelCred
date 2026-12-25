@@ -1,16 +1,10 @@
 {
   "framework": null,
   "buildCommand": null,
-  "outputDirectory": "public",
-  "redirects": [{
-    "source": "/:path*",
-    "has": [{"type":"host","value":"www.gospelcred.app"}],
-    "destination": "https://gospelcred.app/:path*",
-    "permanent": true
-  }],
-  "headers": [{"source": "/(.*)", "headers": [
-    {"key":"Content-Security-Policy","value":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"},
-    {"key":"X-Content-Type-Options","value":"nosniff"},
-    {"key":"Referrer-Policy","value":"no-referrer"}
-  ]}]
+  "installCommand": null,
+  "outputDirectory": "aplicativo/portal/static-preview",
+  "functions": {
+    "api/index.py": {"includeFiles":"aplicativo/{portal/*.py,portal/templates/**,dist/**}"}
+  },
+  "rewrites": [{"source":"/(.*)","destination":"/api/index"}]
 }
