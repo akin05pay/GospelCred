@@ -1,0 +1,14 @@
+<h1>Gestão do programa</h1><a class="row" href="/simular">Simular distribuição de benefícios →</a>
+<div class="pair"><div>
+<section><h2>Adesões simuladas</h2>{{line('Cadastros de teste',n)}}{{line('Planos ativos',paid)}}{{line('Lista da página pública',wait if wait!=none else 'Sem conexão')}}{{money('Bruto acumulado',gross)}}{{money('Estornos',refund)}}{{money('Tarifas da operação',fee)}}{{money('Comissões provisionadas',com)}}{{money('Saldo após custos diretos',gross-refund-fee-com)}}
+<p>Os planos são independentes do lote. Os cadastros não comprovam pedidos válidos.</p></section>
+<section><h2>Simular o primeiro lote</h2>
+<form method="get">{{field('n','Cartões previstos','number',target,'min=2000 max=9999999')}}{{submit('Recalcular')}}</form>
+{{money('Implantação e emissão',cost)}}{{money('Custo médio',((cost/target)|round)|int)}}{{money('Falta financiar',gap)}}<p>R$ 200 mil incluem 2.000 cartões. Cada adicional custa R$ 30 com entrega. Previsão de 45 dias. O déficit inclui tarifas e comissões e reserva toda a receita para reembolso. Sem capital para crédito.</p></section>
+<section><h2>Afiliados</h2><p>Use uma conta de teste dedicada, sem indicação ou movimentação. Verifique a identidade do responsável antes de autorizar.</p>
+{% call post() %}<input name="action" type="hidden" value="partner">{{field('name','Nome da igreja')}}{{field('email','E-mail da conta existente','email')}}{{submit('Autorizar igreja')}}{% endcall %}
+{% for p in partners %}<article><b>{{p.name}}</b>{% call post() %}<input name="action" type="hidden" value="toggle"><input name="code" type="hidden" value="{{p.code}}">{{submit('Suspender convite' if p.enabled else 'Reativar convite')}}{% endcall %}</article>{% endfor %}</section>
+</div><div><section><h2>Valores de teste em reais</h2><p>Alterações valem para novas adesões. Taxa e comissão ficam a cargo da operação.</p>
+{% call post() %}<input name="action" type="hidden" value="price"><input name="version" type="hidden" value="{{policies[0].id}}">
+{% for k,l in labels.items() %}{{field(k,l,'text','%.2f'|format(policies[0].rates[k]/100),'inputmode=decimal')}}{% endfor %}{{submit('Salvar nova versão')}}{% endcall %}</section>
+<section><h2>Histórico</h2>{% for policy in policies %}<details><summary>v{{policy.id}} • {{policy.created|date}}</summary>{% for k,l in labels.items() %}{{money(l,policy.rates[k])}}{% endfor %}</details>{% endfor %}</section></div></div>

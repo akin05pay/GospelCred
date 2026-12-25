@@ -6,6 +6,8 @@ await mkdir("dist", { recursive: true });
 const files = [
   "index.html",
   "style.css",
+  "portal.css",
+  "portal.js",
   "manifest.webmanifest",
   "icon.svg",
   "cartao.svg",
@@ -35,7 +37,7 @@ await build({
   outfile: "dist/app.js",
   target: "chrome85",
   legalComments: "inline",
-  banner: {js:"/*!\n"+await readFile("LICENCAS.txt","utf8")+"\n*/"},
+  banner: { js: "/*!\n" + (await readFile("LICENCAS.txt", "utf8")) + "\n*/" },
 });
 files.push("app.js");
 const hash = createHash("sha256");

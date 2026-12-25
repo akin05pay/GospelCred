@@ -64,7 +64,20 @@ const icons = {
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   key = "gc:conta1";
-let state = JSON.parse(localStorage.getItem(key) || "null") || initial(),
+const account = JSON.parse($("#account")?.textContent || "null");
+const safeName =
+  account?.name.replace(/[^\p{L}\p{M} .'-]/gu, "").trim() || "Visitante";
+if (account) {
+  $(".avatar").textContent = safeName[0].toUpperCase();
+  $(".avatar").href = "/perfil";
+  $(".brand").href = "/";
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) location.reload();
+  });
+}
+let state = account
+    ? account.state || { ...initial(), items: [] }
+    : JSON.parse(localStorage.getItem(key) || "null") || initial(),
   pending,
   virtual = false,
   filter = "todos",
@@ -140,7 +153,23 @@ const stages = [
   "Enviado",
   "Entregue",
 ];
-function save() {
+async function save() {
+  if (account) {
+    state.version++;
+    try {
+      const res = await fetch("/estado", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF": account.csrf },
+        body: JSON.stringify(state),
+      });
+      if (res.status !== 204) throw Error();
+      return;
+    } catch {
+      document.body.innerHTML =
+        '<main class="wrap"><section><h1>Atualize sua conta</h1><p>Não foi possível confirmar a operação. Verifique o extrato antes de repetir.</p><a href="/conta#extrato">Consultar extrato</a><a class="primary" href="/">Voltar ao portal</a></section></main>';
+      throw Error("Falha ao salvar");
+    }
+  }
   if (
     (JSON.parse(localStorage.getItem(key) || "null")?.version || 0) !==
     state.version
@@ -628,18 +657,36 @@ function render() {
             link("palavra", "Momento com Deus", "BookOpen"),
         );
       break;
+    case "tarifas":
+      html =
+        title("Planos e tarifas", "mais") +
+        box(
+          "<h2>Plano básico gratuito</h2><p>Pix, cartão, reserva e extrato de teste sem tarifas.</p><h2>Oficinas de orçamento</h2>" +
+            info("Mensal · exemplo", fmt(1490)) +
+            info("Anual · exemplo", fmt(14990)) +
+            msg(
+              "Planos opcionais em estudo. Sem cobrança, contratação ou garantia de crédito. A igreja poderá receber uma comissão por indicação elegível.",
+            ) +
+            link("comunidade", "Simular benefício", "HeartHandshake"),
+        );
+      break;
     case "mais":
       html =
         title("Mais opções") +
         box(
-          link("palavra", "Momento com Deus", "BookOpen") +
+          (account
+            ? '<a class="row" href="/planos">Planos e tarifas →</a><a class="row" href="/mensagens">Atendimento →</a>'
+            : link("tarifas", "Planos e tarifas", "ReceiptText")) +
+            link("palavra", "Momento com Deus", "BookOpen") +
             link("comunidade", "Corrente do bem", "Church") +
             link("orcamento", "Meu orçamento", "ChartPie") +
             link("reserva", "Minha reserva", "PiggyBank") +
             link("pedido", "Meu pedido", "Smartphone") +
             link("ajuda", "Ajuda e segurança", "ShieldCheck") +
-            (location.protocol === "https:" &&
-            !document.documentElement.hasAttribute("data-standalone") && location.hostname !== "demo.invalid"
+            (!account &&
+            location.protocol === "https:" &&
+            !document.documentElement.hasAttribute("data-standalone") &&
+            location.hostname !== "demo.invalid"
               ? '<a class="row" href="Gospel-Cred-Demo.apk" download>' +
                 svg("Download") +
                 " Baixar APK de demonstração</a>"
@@ -668,6 +715,20 @@ function render() {
     default:
       html = home(t);
   }
+  if (account) {
+    html = html
+      .replaceAll('src="cartao.svg"', 'src="/assets/cartao.svg"')
+      .replaceAll('src="oracao.webp"', 'src="/assets/oracao.webp"')
+      .replace(
+        "A paz do Senhor, Maria!",
+        "A paz do Senhor, " + safeName.split(" ")[0] + "!",
+      )
+      .replace(
+        "Maria é uma personagem. Os valores ficam neste dispositivo.",
+        "Os dados de teste ficam no servidor desta conta.",
+      );
+    html = '<a class="row" href="/">← Meu portal</a>' + html;
+  }
   main.innerHTML = html + '<p id="error" role="alert" tabindex="-1"></p>';
   createIcons({ icons });
   if ($("#qr")) QRCode.toCanvas($("#qr"), pending.ref, { width: 230 });
@@ -686,7 +747,7 @@ function warn(s) {
   $("#error").textContent = s;
   $("#error").focus();
 }
-main.onsubmit = (e) => {
+main.onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target,
     d = Object.fromEntries(new FormData(f));
@@ -718,12 +779,18 @@ main.onsubmit = (e) => {
     if (d.mode === "2") {
       if (!amount) return warn("Informe uma meta válida.");
       state.goal = amount;
-      save();
+      await save();
       return render();
     }
     if (+d.mode) type = "resgatar";
   }
-  const item = { type, amount, name: name || "Maria Lima", ref, virtual };
+  const item = {
+    type,
+    amount,
+    name: name || (account ? "Minha conta" : "Maria Lima"),
+    ref,
+    virtual,
+  };
   const error = check(state, item);
   if (error) return warn(error);
   if (ref && state.items.some((x) => x.ref === ref))
@@ -740,9 +807,10 @@ main.onclick = async (e) => {
     try {
       post(state, pending);
       pending = null;
-      save();
+      await save();
       return location.replace("#recibo/" + state.items[0].id);
     } catch (err) {
+      if (!$("#error")) return;
       return warn(err.message);
     }
   }
@@ -778,13 +846,17 @@ main.onclick = async (e) => {
     if (a === "limit") state.limit = 20000;
     if (a === "next") state.stage = (state.stage + 1) % stages.length;
     if (a === "reset") {
-      state = { ...initial(), version: state.version };
+      state = {
+        ...initial(),
+        ...(account ? { items: [] } : {}),
+        version: state.version,
+      };
       filter = "todos";
       virtual = false;
-      save();
+      await save();
       return go("inicio");
     }
-    save();
+    await save();
   }
   render();
 };
@@ -793,9 +865,9 @@ function resize() {
   $("#size").textContent = state.large ? "A−" : "A+";
   $("#size").ariaLabel = state.large ? "Letra normal" : "Aumentar letra";
 }
-$("#size").onclick = () => {
+$("#size").onclick = async () => {
   state.large = !state.large;
-  save();
+  await save();
   resize();
 };
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -804,13 +876,15 @@ window.addEventListener("beforeinstallprompt", (e) => {
   if (location.hash === "#mais") render();
 });
 window.addEventListener("storage", (e) => {
-  if (e.key === key) location.reload();
+  if (!account && e.key === key) location.reload();
 });
 window.onhashchange = render;
 if (
+  !account &&
   "serviceWorker" in navigator &&
   location.protocol !== "file:" &&
-  !document.documentElement.hasAttribute("data-standalone") && location.hostname !== "demo.invalid"
+  !document.documentElement.hasAttribute("data-standalone") &&
+  location.hostname !== "demo.invalid"
 )
   navigator.serviceWorker.register("./sw.js");
 resize();

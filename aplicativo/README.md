@@ -1,3 +1,5 @@
+Para contas individuais, igrejas e administração, consulte [portal/README.md](portal/README.md).
+
 # Gospel Cred • aplicação de demonstração
 
 Aplicação independente da página de interesse. O domínio final ainda está em aberto. Para hospedagem, use outro projeto HTTPS, publique o conteúdo do ZIP Web na raiz e mantenha o projeto da landing page inalterado. A opção Mais oferece o instalador quando o pacote está disponível em HTTPS. O APK incorpora a interface, sem permissão de internet, sem precisar de domínio ou de loja.

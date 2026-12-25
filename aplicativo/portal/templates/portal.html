@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{session.csrf}}">
+<title>Gospel Cred • Portal de teste</title>
+<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/portal.js"></script>
+</head>
+{% macro post(path='') %}<form action="{{path}}" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{session.csrf}}">{{caller()}}</form>{% endmacro %}
+{% macro field(k,name,type='text',value='',attrs='') %}<label>{{name}}<input type="{{type}}" name="{{k}}" value="{{value}}" required {{attrs|safe}}></label>{% endmacro %}
+{% macro submit(label) %}<button class="primary">{{label}}</button>{% endmacro %}
+{% macro line(label,val) %}<div class="line"><span>{{label}}</span><b>{{val}}</b></div>{% endmacro %}
+{% macro money(label,val) %}{{line(label,val|br)}}{% endmacro %}
+{% set u=g.user %}
+<body>
+<header><div class="wrap"><a href="/" class="brand"><img src="/assets/icon.svg" alt="">Gospel Cred</a>
+<div class="tools"><button id="resize" aria-label="Alternar tamanho da letra">A+</button>
+{% if u %}<a href="/perfil" aria-label="Meu perfil">{% if u.avatar %}<img class="face" src="/foto" alt="">{% else %}{{u.name[0]|upper}}{% endif %}</a>{% call post('/sair') %}<button title="Encerrar todas as sessões">Sair</button>{% endcall %}{% endif %}
+</div></div></header>
+<div class="demo">Ambiente de teste • Use dados fictícios • Sem dinheiro real</div>
+<main class="portal">
+{% if u %}<div class="short"><a href="/">Início</a><a href="/perfil">Perfil</a><a href="/mensagens">Atendimento</a>{% if u.role=='cliente' %}<a href="/planos">Planos</a>{% endif %}</div>{% endif %}
+{% if view in ['entrar','cadastro','recuperar'] %}
+<div class="pair"><div class="welcome"><blockquote>“O Senhor é o meu pastor, nada me faltará.”</blockquote>Salmos 23:1</div>
+<section><h1>{{{'entrar':'A paz do Senhor!','cadastro':'Criar minha conta','recuperar':'Recuperar acesso'}[view]}}</h1>
+{% call post('/'+view) %}
+{% if view=='cadastro' %}
+{{field('name','Seu nome','text','','maxlength=70 minlength=2 autocomplete=name')}}
+{{field('phone','WhatsApp com DDD','tel','','autocomplete=tel')}}
+{% endif %}
+{{field('email','E-mail','email','','autocomplete=username')}}
+{% if view=='recuperar' %}{{field('recovery','Código guardado no cadastro')}}{% endif %}
+{{field('password','Senha' if view=='entrar' else 'Nova senha (12 caracteres ou mais)','password','','autocomplete=current-password' if view=='entrar' else 'minlength=12 autocomplete=new-password')}}
+{% if view=='cadastro' %}
+{% if church and church.enabled %}<label><input type="checkbox" name="affiliate"> Aceito a indicação de {{church.name}}. A igreja poderá receber comissão. Participar é opcional.</label>{% endif %}
+<label><input type="checkbox" required name="accept"> Concordo com os termos de teste v1. Autorizo guardar meus dados fictícios e simulações para testar o aplicativo. Não há emissão nem cobrança real.</label>
+{% endif %}
+{{submit({'entrar':'Entrar','cadastro':'Cadastrar gratuitamente','recuperar':'Alterar senha'}[view])}}{% endcall %}
+{% if view=='entrar' %}<button class="secondary pass" hidden data-mode="entrar">Entrar com chave de acesso</button>
+<a class="row" href="/cadastro">Criar conta de teste →</a><a class="row" href="/recuperar">Esqueci minha senha</a>
+{% else %}<a class="row" href="/entrar">Já tenho conta</a>{% endif %}</section></div>
+{% elif view=='codigo' %}
+<section><h1>Guarde seu código</h1><p>Use este código uma única vez para recuperar sua conta. Guarde em local seguro. Ele só aparece agora.</p><code>{{code}}</code><a class="primary" href="/">Guardei o código • Continuar</a></section>
+{% elif view=='conta' %}
+<h1>A paz do Senhor, {{u.name.split()[0]}}!</h1>
+<div class="pair"><div>
+<div class="balance"><small>Conta de demonstração</small><h2>{{labels[plan.kind] if plan else 'Plano básico gratuito'}}</h2><a href="/conta">Abrir conta, Pix e cartões →</a></div>
+<section><a class="row" href="/conta#extrato">Meu extrato →</a><a class="row" href="/conta#pedido">Acompanhar cartão →</a><a class="row" href="/planos">Serviços, taxas e planos →</a><a class="row" href="/conta#comunidade">Corrente do Bem →</a></section></div>
+<div><a class="welcome" href="/conta#palavra"><blockquote>Momento com Deus</blockquote>Versículo e oração do dia →</a>
+<section><h2>Avisos da conta</h2>{% for a in alerts %}<p>{{a.body}}</p><small>{{a.created|date}}</small>{% endfor %}<a class="row" href="/mensagens">Todas as mensagens →</a></section></div></div>
+{% elif view=='perfil' %}
+<section><h1>{{u.name}}</h1><p>{{u.email}}</p><p>WhatsApp • final {{u.phone[-4:]}}</p>
+{% if u.avatar %}<img class="portrait" src="/foto" alt="Foto de perfil">{% endif %}
+{% call post() %}<label>Imagem fictícia • até 2 MB<input type="file" accept="image/jpeg,image/png,image/webp" name="avatar"></label>
+{% if u.avatar %}<label><input type="checkbox" name="clear"> Remover foto</label>{% endif %}
+{{submit('Salvar perfil')}}{% endcall %}</section>
+<section><h2>Chave de acesso</h2><p>{{'Chave cadastrada. Uma nova chave substitui a anterior.' if u.pub else 'Nenhuma chave cadastrada.'}} Seu aparelho pode pedir digital, rosto ou PIN. A biometria fica no dispositivo.</p>
+<label>Confirme a senha<input type="password" id="password" autocomplete="current-password"></label><button class="secondary pass" hidden data-mode="criar">Cadastrar chave neste aparelho</button><small>Disponível em navegadores compatíveis com chaves de acesso, em HTTPS ou localhost.</small></section>
+{% elif view=='mensagens' %}
+<section><h1>Avisos e atendimento</h1>
+{% if u.role!='admin' %}{% call post() %}{{field('body','Como podemos ajudar? Use apenas dados de teste.','','','maxlength=500')}}{{submit('Enviar pedido de ajuda')}}{% endcall %}{% endif %}
+{% for a in items %}<article><b>{{a.topic}}</b><small> • {{a.created|date}}</small><p>{{a.body}}</p>
+{% if a.reply %}<p class="notice">Equipe • {{a.reply}}</p>{% elif u.role=='admin' %}{% call post() %}<input type="hidden" name="id" value="{{a.id}}">{{field('body','Resposta')}}{{submit('Responder')}}{% endcall %}{% endif %}</article>
+{% else %}<p>Sem mensagens.</p>{% endfor %}</section>
+{% elif view=='planos' %}
+<section><h1>Serviços e tarifas</h1><p>O básico inclui Pix, cartão de demonstração, extrato e reserva. Cada um custa R$ 0,00 neste teste.</p>
+<p>Os planos opcionais simulam oficinas de orçamento familiar. Não concedem crédito. Não há renovação automática nem débito no saldo.</p>
+{% if plan %}{{money(labels[plan.kind],plan.amount)}}{{line('Até',plan.ends|date)}}{% call post() %}<input name="refund" type="hidden" value="{{plan.id}}">{{submit('Cancelar e simular devolução integral')}}{% endcall %}
+{% else %}
+{% for k,d in [('mensal',30),('anual',365)] %}
+<article>{{money(labels[k],policy.rates[k])}}{% call post() %}
+<input type="hidden" name="version" value="{{policy.id}}"><input type="hidden" name="kind" value="{{k}}">
+<label><input type="checkbox" name="accept" required> Simular por {{d}} dias conforme tabela v{{policy.id}}. {% if u.ref %}A indicação poderá gerar comissão.{% endif %}</label>
+{{submit('Simular plano '+k)}}{% endcall %}</article>{% endfor %}
+{% endif %}</section>
+<section><h2>Recibos de simulação</h2>{% for p in history %}<article>{{money(labels[p.kind],p.amount)}}{{p.created|date}} • v{{p.version}}<p>{{'Estorno integral em '+(p.refunded|date) if p.refunded else 'Fim em '+(p.ends|date)}}</p><small>{{p.id}}</small></article>{% else %}Nenhuma adesão.{% endfor %}</section>
+{% elif view=='igreja' %}
+<section><h1>{{church.name}}</h1><p>Portal de afiliados • A participação é livre. Explique que a igreja poderá receber uma comissão. Não recolha dados de membros.</p>
+{% if church.enabled %}<img class="qr" src="/qr" alt="QR para cadastro com indicação"><label>Link de convite<input readonly id="invite" value="{{url}}"></label><button class="secondary" id="copy">Copiar convite</button>
+{% else %}<b>Convite suspenso</b>{% endif %}</section>
+<section><h2>Campanha de teste</h2>{{money('Comissão proposta por aquisição',policy.rates.comissao)}}<p>Apenas a primeira adesão paga válida de cada indicado gera provisão. Um estorno reverte a comissão. Sem repasse real.</p>
+{% if show %}{{line('Cadastros',n)}}{{line('Aquisições com comissão',m)}}{{money('Provisão líquida',total)}}{% else %}<p>Os totais ficam ocultos para proteger grupos com menos de cinco pessoas.</p>{% endif %}</section>
+{% elif view=='simular' %}<section><h1>Simular distribuição</h1><p>Exemplo sem lançamento financeiro. Use valores em reais. Indicações exigem evento remunerado.</p>
+{% if remainder<0 %}<p class="notice">Os destinos ultrapassam o valor recebido em {{(-remainder)|br}}. Revise a simulação.</p>{% else %}
+{{money('Disponível',remainder+values.individual)}}{{money('Individual',values.individual)}}{{money('Reserva da comunidade',remainder)}}{{money('Limite concedido',0)}}
+{% endif %}
+{% call post() %}<label>Origem<select name="source">{% for item in sources %}<option {{'selected' if source==item}}>{{item}}</option>{% endfor %}</select></label>
+{% for k,label in fields.items() %}{{field(k,label,'text','%.2f'|format(values[k]/100),'inputmode=decimal')}}{% endfor %}
+{{submit('Simular')}}{% endcall %}</section>
+{% elif view=='admin' %}{% include 'admin.html' %}
+{% else %}<section><h1>{{message}}</h1><a href="/" class="primary">Voltar</a></section>{% endif %}
+<p id="alert" role="alert"></p></main></body></html>
