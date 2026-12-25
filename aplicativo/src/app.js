@@ -1,5 +1,16 @@
+import { nano, bindNano, restart } from "./nano.js";
 import {
   createIcons,
+  BriefcaseBusiness,
+  Sandwich,
+  Armchair,
+  Wrench,
+  BusFront,
+  Fuel,
+  Stethoscope,
+  Sprout,
+  CircleDashed,
+  Volume2,
   House,
   WalletCards,
   ArrowDownLeft,
@@ -32,6 +43,16 @@ import {
 import QRCode from "qrcode";
 import { initial, cents, totals, post, check } from "./account.js";
 const icons = {
+  BriefcaseBusiness,
+  Sandwich,
+  Armchair,
+  Wrench,
+  BusFront,
+  Fuel,
+  Stethoscope,
+  Sprout,
+  CircleDashed,
+  Volume2,
   House,
   WalletCards,
   ArrowDownLeft,
@@ -300,7 +321,11 @@ function home(t) {
           '<a href="#' + r + '"><span>' + svg(i) + "</span>" + l + "</a>",
       )
       .join("") +
-    "</div>" +
+    '</div><a class="growlink" href="#nano">' +
+    svg("Sprout") +
+    "<div>Nanocrédito<small>Aprenda com 7 histórias do dia a dia</small></div>" +
+    svg("ChevronRight") +
+    "</a>" +
     box(
       '<div class="line"><h2>Últimos movimentos</h2><a href="#extrato">Ver todos</a></div>' +
         entries(state.items.slice(0, 3)),
@@ -349,7 +374,11 @@ function render() {
     .join("");
   let html = "";
   const block = virtual ? "virtual" : "blocked";
+  if (main.querySelector(".nano")) window.speechSynthesis?.cancel();
   switch (r) {
+    case "nano":
+      html = nano(id, { svg, fmt, title });
+      break;
     case "pix":
       html =
         title("Área Pix") +
@@ -654,6 +683,7 @@ function render() {
             msg(
               "Exemplo sem contratação. A participação é livre. A igreja poderá receber comissão por adesões elegíveis, sem acesso ao seu extrato.",
             ) +
+            link("nano", "Nanocrédito", "Sprout") +
             link("palavra", "Momento com Deus", "BookOpen"),
         );
       break;
@@ -677,6 +707,7 @@ function render() {
           (account
             ? '<a class="row" href="/planos">Planos e tarifas →</a><a class="row" href="/mensagens">Atendimento →</a>'
             : link("tarifas", "Planos e tarifas", "ReceiptText")) +
+            link("nano", "Nanocrédito", "Sprout") +
             link("palavra", "Momento com Deus", "BookOpen") +
             link("comunidade", "Corrente do bem", "Church") +
             link("orcamento", "Meu orçamento", "ChartPie") +
@@ -731,6 +762,7 @@ function render() {
   }
   main.innerHTML = html + '<p id="error" role="alert" tabindex="-1"></p>';
   createIcons({ icons });
+  if ($("[data-story]")) bindNano($("[data-story]"), fmt);
   if ($("#qr")) QRCode.toCanvas($("#qr"), pending.ref, { width: 230 });
   if ($("#part")) {
     const split = () =>
@@ -846,6 +878,7 @@ main.onclick = async (e) => {
     if (a === "limit") state.limit = 20000;
     if (a === "next") state.stage = (state.stage + 1) % stages.length;
     if (a === "reset") {
+      restart();
       state = {
         ...initial(),
         ...(account ? { items: [] } : {}),

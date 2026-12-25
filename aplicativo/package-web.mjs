@@ -40,3 +40,10 @@ await writeFile(
   ),
 );
 await copyFile("build/Gospel-Cred-Demo.apk", "dist/Gospel-Cred-Demo.apk");
+await writeFile(
+  "build/Gospel-Cred-Nanocredito.html",
+  (await readFile("build/Gospel-Cred.html", "utf8")).replace(
+    "<head>",
+    '<head><script>if(!location.hash)location.replace("#nano")</script>',
+  ),
+);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 cd "$(dirname "$0")"
-node --test src/account.test.js
+node --test src/*.test.js
 npm run build
 bash android/build.sh
 node package-web.mjs

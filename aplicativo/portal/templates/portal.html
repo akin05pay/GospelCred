@@ -45,7 +45,7 @@
 <h1>A paz do Senhor, {{u.name.split()[0]}}!</h1>
 <div class="pair"><div>
 <div class="balance"><small>Simulador livre • saldo separado</small><h2>{{labels[plan.kind] if plan else 'Plano básico gratuito'}}</h2><a href="/conta">Abrir conta, Pix e cartões →</a></div>
-<section><a class="row" href="/conta#extrato">Meu extrato →</a><a class="row" href="/conta#pedido">Acompanhar cartão →</a><a class="row" href="/planos">Serviços, taxas e planos →</a><a class="row" href="/conta#comunidade">Corrente do Bem →</a></section></div>
+<section><a class="row" href="/conta#nano">Nanocrédito • Aprender com histórias →</a><a class="row" href="/conta#extrato">Meu extrato →</a><a class="row" href="/conta#pedido">Acompanhar cartão →</a><a class="row" href="/planos">Serviços, taxas e planos →</a><a class="row" href="/conta#comunidade">Corrente do Bem →</a></section></div>
 <div><a class="welcome" href="/conta#palavra"><blockquote>Momento com Deus</blockquote>Versículo e oração do dia →</a>
 <section><h2>Avisos da conta</h2>{% for a in alerts %}<p>{{a.body}}</p><small>{{a.created|date}}</small>{% endfor %}<a class="row" href="/mensagens">Todas as mensagens →</a></section></div></div>
 {% elif view=='perfil' %}
