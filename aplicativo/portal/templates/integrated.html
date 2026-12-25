@@ -23,13 +23,13 @@
     </div>
     <main class="portal">
       <p role="status" id="feedback" tabindex="-1">Verificando acesso…</p>
-      <div id="login" class="pair" hidden>
+      <div id="login" class="pair entry" hidden>
         <div class="welcome">
           <blockquote>“O Senhor é o meu pastor, nada me faltará.”</blockquote>
-          Salmos 23:1
+          <cite>Salmos 23:1</cite>
         </div>
         <section>
-          <h1>A paz do Senhor!</h1>
+          <span class="eyebrow">Área pessoal</span><h1>A paz do Senhor!</h1>
           <form id="credentials" method="post">
             <label
               >E-mail de teste<input
@@ -61,7 +61,7 @@
           <div>
             <section>
               <h2>Meu progresso</h2>
-              <ol id="progress"></ol>
+              <progress id="completion" aria-label="Etapas concluídas" max="5" value="0"></progress><ol id="progress"></ol>
               <form id="profile" method="post">
                 <label
                   >Nome de teste<input

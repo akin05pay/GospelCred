@@ -109,3 +109,220 @@ code {
     margin-top: 10px;
   }
 }
+
+/* Portal Gospel Cred */
+body:has(.portal) {
+  --green: #07483c;
+  --border: #d8e2dc;
+  background:
+    radial-gradient(ellipse at 15% 5%, #e5efe7, transparent 55%), #faf8f0;
+  min-height: 100vh;
+  color: #123e35;
+}
+header:has(+ .demo) {
+  background: #fffefa;
+  border-top: 4px solid #bd9853;
+}
+header .brand {
+  font: bold 1.45rem Georgia;
+  letter-spacing: -0.04em;
+}
+header .brand img {
+  width: 2.3rem;
+}
+header .tools button,
+header #size {
+  background: #edf4ef;
+  border-radius: 15px;
+}
+body:has(.portal) .demo {
+  background: #e3eee6;
+  color: #285848;
+  font-size: 0.9rem;
+  padding: 0.65rem 5%;
+  line-height: 1.45;
+}
+.portal {
+  width: min(92%, 1100px);
+  margin: clamp(18px, 4vw, 52px) auto 70px;
+}
+.portal section,
+.entry {
+  border: 1px solid #e1e6db;
+  background: #fffefa;
+  box-shadow: 0 12px 42px #143b2c0c;
+  border-radius: 26px;
+}
+.portal .entry {
+  overflow: hidden;
+  gap: 0;
+  align-items: stretch;
+}
+.portal .entry section {
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: clamp(22px, 4vw, 54px);
+  align-self: center;
+}
+.entry .welcome {
+  margin: 0;
+  border-radius: 0;
+  min-height: 530px;
+  padding: clamp(22px, 4vw, 48px);
+  background:
+    linear-gradient(0deg, #042f28 1%, #042f28bd 25%, transparent 70%),
+    url(oracao.webp) center 38% / cover;
+}
+.entry blockquote {
+  font: normal clamp(1.65rem, 3vw, 2.25rem)/1.15 Georgia;
+  max-width: 16em;
+  margin-bottom: 15px;
+}
+.entry cite,
+.eyebrow {
+  font: 700 0.8rem/1.4 system-ui;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #806123;
+}
+.entry cite {
+  color: #ffda8e;
+}
+.entry cite:before,
+.eyebrow:before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 2rem;
+  height: 2px;
+  background: #d4ac5d;
+  margin-right: 0.65rem;
+}
+.entry h1 {
+  margin: 12px 0 16px;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+.portal input:not([type="checkbox"]),
+.portal select {
+  background: #f8faf6;
+  border: 1px solid #aebfb5;
+  min-height: 54px;
+  border-radius: 14px;
+  color: #123e35;
+}
+.portal :focus-visible {
+  outline: 3px solid #9c6810;
+  outline-offset: 3px;
+}
+.portal .primary {
+  min-height: 56px;
+  border-radius: 16px;
+  background: #07483c;
+  color: white;
+  box-shadow: 0 5px 14px #07483c1a;
+}
+.portal .primary:hover {
+  background: #086552;
+}
+.entry form button:not(.primary),
+.entry section > a.row {
+  justify-content: center;
+  width: 100%;
+  margin: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.entry .primary:after {
+  content: "→";
+  font-size: 1.35em;
+}
+.portal h2 {
+  font: 600 1.28rem Georgia;
+}
+.portal details summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.portal .short a {
+  border-radius: 12px;
+  background: #fffefa;
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+}
+.portal .short {
+  flex-wrap: wrap;
+}
+.portal #feedback:empty {
+  display: none;
+}
+.portal #feedback:not(:empty) {
+  padding: 15px;
+  background: #fff1cc;
+  border-radius: 16px;
+}
+.portal #progress {
+  list-style: none;
+  padding: 0;
+}
+.portal #progress li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.portal #progress li:before {
+  content: "";
+  border: 2px solid #b49b63;
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.portal #progress li.done:before {
+  content: "✓";
+  background: #09614f;
+  border-color: #09614f;
+  color: white;
+}
+.portal progress {
+  width: 100%;
+  accent-color: #09614f;
+}
+@media (max-width: 780px) {
+  .portal .entry {
+    grid-template-columns: 1fr;
+  }
+  .entry .welcome {
+    min-height: 190px;
+    padding: 20px;
+    background-position: center 40%;
+  }
+  .entry blockquote {
+    font-size: 1.32rem;
+    text-shadow: 0 1px 5px #05271f;
+  }
+  .entry h1 {
+    font-size: 1.9rem;
+  }
+  .portal .entry section {
+    padding: 22px 18px;
+  }
+  .entry .eyebrow {
+    display: none;
+  }
+  header .brand {
+    font-size: 1.17rem;
+    gap: 6px;
+  }
+  header .brand img {
+    width: 1.8rem;
+  }
+  header .wrap {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .portal .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

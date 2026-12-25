@@ -95,6 +95,17 @@ async function load() {
     [p.mfa ? "Autenticação reforçada" : "Valide o autenticador"],
     [labels[p.identity.status]],
   ]);
+  const steps = [
+    p.email_verified,
+    p.terms && !!p.name,
+    p.phone_verified,
+    p.mfa,
+    p.identity.status === "APPROVED",
+  ];
+  $("completion").value = steps.filter(Boolean).length;
+  Array.from($("progress").children).forEach((li, i) =>
+    li.classList.toggle("done", steps[i]),
+  );
   $("profile").hidden = !!(p.terms && p.name);
   $("phone").hidden = p.phone_verified;
   $("factor").hidden = p.mfa;
@@ -265,4 +276,4 @@ $("review").onsubmit = run(async () => {
 });
 load()
   .then(() => message(""))
-  .catch((e) => message(e.message));
+  .catch((e) => message($("login").hidden ? e.message : ""));
