@@ -18,7 +18,7 @@
 {% if u %}<a href="/perfil" aria-label="Meu perfil">{% if u.avatar %}<img class="face" src="/foto" alt="">{% else %}{{u.name[0]|upper}}{% endif %}</a>{% call post('/sair') %}<button title="Encerrar todas as sessões">Sair</button>{% endcall %}{% endif %}
 </div></div></header>
 <div class="demo">Ambiente de teste • Use dados fictícios • Sem dinheiro real</div>
-<main class="portal">
+<main class="portal"><div class="short"><a href="/transparencia">Transparência</a>{% if u %}<a href="/financeiro">Financeiro</a>{% endif %}</div>
 {% if u %}<div class="short"><a href="/">Início</a><a href="/perfil">Perfil</a><a href="/mensagens">Atendimento</a>{% if u.role=='cliente' %}<a href="/planos">Planos</a>{% endif %}</div>{% endif %}
 {% if view in ['entrar','cadastro','recuperar'] %}
 <div class="pair"><div class="welcome"><blockquote>“O Senhor é o meu pastor, nada me faltará.”</blockquote>Salmos 23:1</div>
@@ -44,7 +44,7 @@
 {% elif view=='conta' %}
 <h1>A paz do Senhor, {{u.name.split()[0]}}!</h1>
 <div class="pair"><div>
-<div class="balance"><small>Conta de demonstração</small><h2>{{labels[plan.kind] if plan else 'Plano básico gratuito'}}</h2><a href="/conta">Abrir conta, Pix e cartões →</a></div>
+<div class="balance"><small>Simulador livre • saldo separado</small><h2>{{labels[plan.kind] if plan else 'Plano básico gratuito'}}</h2><a href="/conta">Abrir conta, Pix e cartões →</a></div>
 <section><a class="row" href="/conta#extrato">Meu extrato →</a><a class="row" href="/conta#pedido">Acompanhar cartão →</a><a class="row" href="/planos">Serviços, taxas e planos →</a><a class="row" href="/conta#comunidade">Corrente do Bem →</a></section></div>
 <div><a class="welcome" href="/conta#palavra"><blockquote>Momento com Deus</blockquote>Versículo e oração do dia →</a>
 <section><h2>Avisos da conta</h2>{% for a in alerts %}<p>{{a.body}}</p><small>{{a.created|date}}</small>{% endfor %}<a class="row" href="/mensagens">Todas as mensagens →</a></section></div></div>
@@ -87,6 +87,7 @@
 {% call post() %}<label>Origem<select name="source">{% for item in sources %}<option {{'selected' if source==item}}>{{item}}</option>{% endfor %}</select></label>
 {% for k,label in fields.items() %}{{field(k,label,'text','%.2f'|format(values[k]/100),'inputmode=decimal')}}{% endfor %}
 {{submit('Simular')}}{% endcall %}</section>
+{% elif view in ["financeiro","transparencia"] %}{% include "financeiro.html" %}
 {% elif view=='admin' %}{% include 'admin.html' %}
 {% else %}<section><h1>{{message}}</h1><a href="/" class="primary">Voltar</a></section>{% endif %}
 <p id="alert" role="alert"></p></main></body></html>

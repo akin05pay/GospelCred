@@ -1,3 +1,4 @@
+import sys, financeiro
 import os, re, secrets, io, json, hashlib, time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -31,7 +32,8 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.orm import declarative_base, Session
+from sqlalchemy.orm import Session
+from livro import Base, Book, Movimento, lock
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -66,7 +68,6 @@ engine = create_engine(
         else {}
     ),
 )
-Base = declarative_base()
 
 
 def token():
@@ -154,6 +155,32 @@ LABELS = {
 }
 
 
+def sync_plans(db):
+    db.flush()
+    book = Book(db)
+    for p in db.scalars(select(Plan).order_by(Plan.created)):
+        if p.id not in book.sales:
+            partner = db.get(Partner, p.ref).owner if p.ref else ""
+            book.post(
+                "plan/" + p.id,
+                p.uid,
+                p.uid,
+                "plano",
+                dict(
+                    id=p.id,
+                    kind=p.kind,
+                    version=p.version,
+                    amount=p.amount,
+                    fees=p.fees,
+                    commission=p.commission,
+                    partner=partner,
+                    created=p.created,
+                ),
+            )
+        if p.refunded and book.sales[p.id]["status"] != "revertida":
+            book.post("refund/" + p.id, p.uid, p.uid, "estorno", dict(id=p.id))
+
+
 def init():
     with engine.begin() as conn:
         if engine.dialect.name == "postgresql":
@@ -163,9 +190,11 @@ def init():
         engine.update_execution_options(schema_translate_map={None: "gospel_app"})
     Base.metadata.create_all(engine)
     with Session(engine) as db:
+        lock(db)
+        sync_plans(db)
         if not db.get(Policy, 1):
             db.add(Policy(id=1, rates=DEFAULT, author="inicial"))
-            db.commit()
+        db.commit()
 
 
 init()
@@ -176,7 +205,12 @@ init()
 def promote(email):
     with Session(engine) as db:
         p = db.scalar(select(Person).filter_by(email=email.lower(), role="cliente"))
-        if not p or p.ref or db.scalar(select(Plan).filter_by(uid=p.id)):
+        if (
+            not p
+            or p.ref
+            or db.scalar(select(Movimento).filter_by(uid=p.id))
+            or db.scalar(select(Plan).filter_by(uid=p.id))
+        ):
             raise click.ClickException("Crie uma conta administrativa dedicada.")
         p.role = "admin"
         p.epoch += 1
@@ -236,7 +270,7 @@ def start():
         session.clear()
         g.user = None
     session.setdefault("csrf", token())
-    if request.method == "POST":
+    if request.method == "POST" and request.endpoint != "bank_event":
         if (
             request.headers.get("Origin", URL) != URL
             or (request.headers.get("X-CSRF") or request.form.get("csrf"))
@@ -552,6 +586,8 @@ def active():
 @app.route("/planos", methods=["GET", "POST"])
 def plans():
     require("cliente")
+    if request.method == "POST":
+        lock(g.db)
     policy = current()
     if request.method == "POST":
         r = request.form
@@ -613,6 +649,7 @@ def plans():
                 + br(rates[k])
                 + ". Sem renovação automática.",
             )
+        sync_plans(g.db)
         return finish("/planos")
     return page(
         "planos",
@@ -672,6 +709,7 @@ def admin():
             if (
                 not p
                 or p.ref
+                or g.db.scalar(select(Movimento).filter_by(uid=p.id))
                 or p.state
                 or g.db.scalar(select(Plan).filter_by(uid=p.id))
                 or not 2 <= len(r["name"].strip()) <= 80
@@ -879,3 +917,6 @@ def simulator():
         source=source,
         remainder=remainder,
     )
+
+
+financeiro.install(sys.modules[__name__])

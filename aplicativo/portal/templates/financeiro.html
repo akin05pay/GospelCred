@@ -1,0 +1,63 @@
+{% macro hidden(k,v) %}<input type="hidden" name="{{k}}" value="{{v}}">{% endmacro %}
+{% macro action(k) %}{{hidden('kind',k)}}{{hidden('key',token())}}{% endmacro %}
+{% macro amount() %}{{field('amount','Valor em reais','text','','inputmode=decimal')}}{% endmacro %}
+<section>
+{% if erro %}<h1>Não foi possível concluir</h1><p>{{erro}}</p><a href="/financeiro">Voltar ao financeiro</a>
+{% elif view=='transparencia' %}
+<h1>Saúde da carteira</h1>
+<p>Simulação de crédito. Publicamos até um retrato por mês. Ocultamos valores de grupos pequenos. Um indicador ausente não significa zero.</p>
+{% if snap %}
+<p>Posição em {{snap.at|date}}</p>{{line('Pessoas com histórico de fatura',snap.data.titulares)}}
+{% for key,label in [('aberto','Em aberto'),('pago','Total pago'),('vencido','Em atraso')] %}{% if key in snap.data %}{{money(label,snap.data[key])}}{% endif %}{% endfor %}
+{% if 'adimplencia_pct' in snap.data %}{{line('Faturas quitadas no prazo entre as já vencidas',snap.data.adimplencia_pct|string+'%')}}{% endif %}
+{% if 'inadimplencia_saldo_pct' in snap.data %}{{line('Parcela em atraso do saldo aberto',snap.data.inadimplencia_saldo_pct|string+'%')}}{% endif %}
+{% else %}<p>Ainda não há boletim publicado.</p>{% endif %}
+{% elif u.role=='admin' %}
+<h1>Carteira de teste</h1>
+{% for alert in a.relatorio.alertas %}<p class="notice">{{alert}}</p>{% endfor %}
+{% for k,v in a.relatorio.items() if k!='alertas' %}
+{% if v is mapping %}<details><summary>{{k|replace('_',' ')|capitalize}}</summary>{% for name,x in v.items() %}{{line(name,x if x is mapping else x|br)}}{% endfor %}</details>
+{% elif k.endswith('_pct') %}{{line(k[:-4]|replace('_',' ')|capitalize, 'Sem base' if v==none else v|string+'%')}}
+{% elif k in ['clientes_com_limite','maior_atraso','pix_pendentes','pix_atrasados','checagens_pendentes','faturas_vencidas','pagas_no_prazo'] %}{{line(k|replace('_',' ')|capitalize,v)}}
+{% else %}{{money(k|replace('_',' ')|capitalize,v)}}{% endif %}{% endfor %}
+{% call post() %}{{action('publicar')}}{{submit('Publicar resumo agregado do mês')}}{% endcall %}
+</section><section><h2>Revisão de atrasos</h2>
+{% for x in a.atrasos %}<code>{{x.uid}}</code>{{money(x.vencimento,x.saldo)}}{% else %}Nenhuma fatura em atraso.{% endfor %}
+<h2>Pix em aberto</h2>
+{% for x in a.reservas %}<code>{{x.uid}}</code>{{money(x.at|date,x.amount)}}{{line(x.source,x.ref)}}{% else %}Sem reservas.{% endfor %}
+<h2>Comissões aguardando repasse</h2>
+{% for x in a.repasses %}{% call post() %}{{action('repasse')}}{{hidden('id',x.id)}}{{hidden('uid',x.uid)}}<code>{{x.uid}}</code>{{submit('Simular repasse de '~x.valor|br)}}{% endcall %}{% else %}Sem provisões.{% endfor %}
+</section><section><h2>Simular evento</h2><p>Use apenas referências fictícias. Nunca informe documentos, números de cartão ou chaves Pix.</p>
+{% for k,params in fields.items() if k!='repasse' %}
+<details><summary>{{k|replace('_',' ')|capitalize}}</summary>
+{% call post() %}{{action(k)}}
+{% if k not in ['aporte','perdas','despesa','conciliar'] %}{{field('uid','Identificador da conta')}}{% endif %}
+{% for name in params.split() %}{% if name=='amount' %}{{amount()}}{% else %}{{field(name,{'ref':'Protocolo','card':'fisico ou virtual','card_ref':'Protocolo do cartão','due':'Vencimento AAAA-MM-DD','status':'Estado','product':'cdb, wealth ou token_credito'}.get(name,name))}}{% endif %}{% endfor %}
+{{submit('Registrar teste')}}{% endcall %}</details>{% endfor %}
+</section><section><h2>Últimos eventos</h2>{% for row in a.eventos %}<details><summary>{{row.at|date}} • {{row.tipo}}</summary><code>{{row.uid}}</code>{% for k,v in row.dados.items() %}{{line(k,v)}}{% endfor %}</details>{% endfor %}
+{% else %}
+<h1>Minha conta de teste</h1><p>Este saldo é registrado pelo servidor e fica separado do simulador livre.</p>
+<small>Identificador</small><code>{{u.id}}</code>
+{% set check='kyb' if u.role=='igreja' else 'kyc' %}
+{{line('Verificação da igreja' if check=='kyb' else 'Verificação pessoal',a.verificacao.status if a.verificacao else 'Não iniciada')}}
+{% if not a.verificacao or a.verificacao.status!='pendente' %}
+{% call post() %}{{action(check)}}{{hidden('ref',token())}}{{hidden('status','pendente')}}{{submit('Renovar verificação' if a.verificacao else 'Iniciar verificação')}}{% endcall %}
+{% endif %}
+{% if u.role=='igreja' %}{% if 'pendente' not in a %}<p>Totais ocultos para proteger grupos pequenos.</p>{% else %}{{money('Comissão pendente',a.pendente)}}{{money('Repasses simulados',a.pago)}}{{money('A devolver após estorno',a.recuperar)}}{% endif %}
+{% else %}
+{{money('Saldo disponível',a.saldo)}}{{money('Reservado para Pix',a.reservado)}}{{money('Limite disponível',a.disponivel)}}{{money('Em atraso',a.risco.vencido)}}
+</section><section><h2>Pix de teste</h2><p>O valor fica reservado até a confirmação. Use um apelido fictício para o destino.</p>
+{% call post() %}{{action('pix_solicitado')}}{{hidden('ref',token())}}{{field('destino','Apelido de teste')}}{{amount()}}{{submit('Reservar para Pix')}}{% endcall %}
+</section><section><h2>Cartões</h2>
+{% for c,name in [('virtual','Virtual'),('fisico','Físico')] %}
+{% set card=a.cartoes.get(c) %}{{line(name,card.status if card else 'Sem pedido')}}
+{% if not card or card.status=='ativo' %}{% call post() %}{{action('cartao')}}{{hidden('card',c)}}{{hidden('ref',card.ref if card else token())}}{{hidden('source',card.source if card else 'local')}}{{hidden('status','bloqueado' if card else 'solicitado')}}{{submit('Bloquear' if card else 'Solicitar cartão')}}{% endcall %}{% endif %}
+{% endfor %}
+</section><section><h2>Faturas</h2>
+{% for bill in a.faturas %}{{money('Saldo para '~bill.due.split('-')|reverse|join('/'),bill.open)}}
+{% if bill.open %}{% call post() %}{{action('pagar_fatura')}}{{hidden('due',bill.due)}}{{amount()}}{{submit('Pagar com saldo de teste')}}{% endcall %}{% endif %}
+{% else %}Nenhuma fatura.{% endfor %}
+</section><section><h2>Extrato</h2>{% for x in a.extrato %}{{money(x.at|date~' • '~x.tipo|replace('_',' '),x.valor)}}{% else %}Sem movimentos.{% endfor %}
+{% if a.patrimonio %}<h2>Posições simuladas</h2>{% for name,v in a.patrimonio.items() %}{{money(name,v.amount)}}{% endfor %}{% endif %}
+{% endif %}{% endif %}
+</section>
