@@ -116,8 +116,12 @@ async function load() {
       "security/events",
     ].map((x) => api(x)),
   );
-  factor = mfa.factors[0] || factor;
-  $("enroll").hidden = !!mfa.factors.length;
+  factor = mfa.factors[0] || mfa.pending[0];
+  $("enroll").hidden = !!factor;
+  $("cancelFactor").hidden = !!mfa.factors.length || !factor;
+  if (!$("cancelFactor").hidden && !$("instruction").textContent)
+    $("instruction").textContent =
+      "Já adicionou a conta ao autenticador? Digite o código. Se perdeu a chave, cancele a configuração e comece de novo.";
   for (const name of ["sms", "whatsapp"])
     $("channels").elements[name].checked = prefs[name];
   list(
@@ -190,9 +194,17 @@ $("phone").onsubmit = run(async (e) => {
     return "Se autorizado, confira o SMS.";
   }
 });
+$("cancelFactor").onclick = run(async () => {
+  await api("security/step-up", { cancel: factor });
+  $("instruction").textContent = "";
+  $("factor").reset();
+  await load();
+});
 $("enroll").onclick = run(async () => {
   const r = await api("security/step-up", { enroll: true });
   factor = r.id;
+  $("enroll").hidden = true;
+  $("cancelFactor").hidden = false;
   $("instruction").textContent =
     "Digite esta chave apenas no aplicativo autenticador. " + r.secret;
 });

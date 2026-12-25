@@ -260,3 +260,55 @@ class Contracts(unittest.TestCase):
             provider.send.side_effect = Unavailable()
             dispatch(db, provider, URL)
             assert n.status == "QUEUED" and n.due > now()
+
+    def test_resume_mfa(self):
+        pending = uid()
+        self.user["factors"] = [
+            dict(id=pending, factor_type="totp", status="unverified")
+        ]
+        assert self.get("/api/security/mfa").json["pending"] == [pending]
+        path = "/api/security/step-up"
+        assert self.post(path, {"enroll": True}).status_code == 409
+        assert self.post(path, {"cancel": uid()}).status_code == 403
+        assert self.post(path, {"cancel": pending}).status_code == 200
+        self.auth.call.assert_called_with(
+            "DELETE", "factors/" + pending, unittest.mock.ANY
+        )
+        self.user["factors"][0]["status"] = "verified"
+        assert self.post(path, {"cancel": pending}).status_code == 403
+
+    def test_mfa_rejects_wrong_identity_or_level(self):
+        factor = uid()
+        self.user["factors"] = [dict(id=factor, factor_type="totp", status="verified")]
+        for sub, level in [(uid(), "aal2"), (self.sub, "aal1"), (self.sub, "aal2")]:
+
+            def call(method, path, token=None, data=None):
+                if path.endswith("/challenge"):
+                    return {"id": uid()}
+                if path.endswith("/verify"):
+                    payload = dict(
+                        sub=sub, session_id=self.sid, aal=level, exp=now() + 300
+                    )
+                    return dict(
+                        access_token="x."
+                        + base64.urlsafe_b64encode(
+                            json.dumps(payload).encode()
+                        ).decode()
+                        + ".x"
+                    )
+                if (
+                    path == "user"
+                    and token
+                    and token
+                    != self.c.get_cookie(
+                        "__Host-gc-access", domain="portal.invalid"
+                    ).value
+                ):
+                    return dict(self.user, id=sub)
+                return self.provider(method, path, token, data)
+
+            self.auth.call.side_effect = call
+            r = self.post("/api/security/step-up", dict(factor=factor, code="123456"))
+            self.assertEqual(
+                r.status_code, 200 if sub == self.sub and level == "aal2" else 403
+            )

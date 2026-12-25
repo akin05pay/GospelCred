@@ -364,12 +364,15 @@ def create(engine=None, auth=None, didit=None, twilio=None):
     def page():
         return render_template("integrated.html")
 
-    def establish(data):
+    def establish(data, *, step_up=False):
         token = data.get("access_token")
         check(token, 401)
         user = auth.call("GET", "user", token)
         sid, aal, exp, sub = claims(token)
         check(user.get("id") == sub and user.get("email_confirmed_at"), 401)
+        if step_up:
+            check(sub == g.user_id and aal == "aal2", 403)
+            audit("security.mfa.verified")
         p = g.db.get(Profile, sub)
         if not p:
             p = Profile(id=sub)
@@ -533,9 +536,14 @@ def create(engine=None, auth=None, didit=None, twilio=None):
     def mfa():
         return dict(
             verified=g.aal == "aal2",
+            pending=[
+                x["id"]
+                for x in (g.user.get("factors") or [])
+                if x["factor_type"] == "totp" and x["status"] == "unverified"
+            ],
             factors=[
                 x["id"]
-                for x in g.user.get("factors", [])
+                for x in (g.user.get("factors") or [])
                 if x["factor_type"] == "totp" and x["status"] == "verified"
             ],
         )
@@ -544,7 +552,14 @@ def create(engine=None, auth=None, didit=None, twilio=None):
     def stepup():
         quota("mfa:" + g.user_id, 6, 600)
         r = body()
+        factors = mfa()
+        if r.get("cancel"):
+            check(not factors["factors"] and r["cancel"] in factors["pending"], 403)
+            auth.call("DELETE", "factors/" + str(UUID(r["cancel"])), g.token)
+            audit("security.mfa.pending_canceled")
+            return {"canceled": True}
         if r.get("enroll") is True:
+            check(not factors["pending"], 409)
             check(not mfa()["factors"], 403)
             data = auth.call(
                 "POST",
@@ -552,15 +567,10 @@ def create(engine=None, auth=None, didit=None, twilio=None):
                 g.token,
                 dict(factor_type="totp", issuer="Gospel Cred"),
             )
+            audit("security.mfa.enrollment_started")
             return dict(id=data["id"], secret=data["totp"]["secret"])
         factor = r.get("factor")
-        check(
-            any(
-                x["id"] == factor and x["factor_type"] == "totp"
-                for x in g.user.get("factors", [])
-            ),
-            403,
-        )
+        check(factor in (factors["factors"] or factors["pending"]), 403)
         code = r.get("code")
         check(isinstance(code, str) and re.fullmatch("[0-9]{6}", code))
         path = "factors/" + str(UUID(factor))
@@ -571,7 +581,7 @@ def create(engine=None, auth=None, didit=None, twilio=None):
             g.token,
             dict(challenge_id=challenge["id"], code=code),
         )
-        return establish(result)
+        return establish(result, step_up=True)
 
     @app.route("/api/security/<any(devices,sessions):area>", methods=["GET"])
     @app.delete("/api/security/<any(devices,sessions):area>/<key>")

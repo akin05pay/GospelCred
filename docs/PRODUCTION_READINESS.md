@@ -15,7 +15,7 @@ Estado geral IN_PROGRESS. Produção e homologação com provedores BLOCKED. Nã
 
 ## Evidência local
 
-17 testes Python, dos quais 9 novos com mocks, 4 testes Node na raiz e 5 testes da carteira. Validação local do carregamento da função, saúde, tela de entrada e bloqueio de acesso ao simulador em staging. Lint de erros e imports nos módulos novos, mypy nos contratos e varredura seletiva de segredos. Testes de isolamento em PGlite não substituem auditoria do projeto Supabase. npm audit nos dois pacotes sem alertas. pip-audit sem vulnerabilidades conhecidas no pacote reduzido de homologação. Pillow 13.0.0 do piloto local apresentou CVE-2026-137940, sem correção indicada pelo scanner. Não usar upload de fotos do piloto em ambiente exposto. O pacote de staging não inclui Pillow.
+19 testes Python, dos quais 11 novos com mocks, 4 testes Node na raiz e 5 testes da carteira. Validação local do carregamento da função, saúde, tela de entrada e bloqueio de acesso ao simulador em staging. Lint de erros e imports nos módulos novos, mypy nos contratos e varredura seletiva de segredos. Testes de isolamento em PGlite não substituem auditoria do projeto Supabase. npm audit nos dois pacotes sem alertas. pip-audit sem vulnerabilidades conhecidas no pacote reduzido de homologação. Pillow 13.0.0 do piloto local apresentou CVE-2026-137940, sem correção indicada pelo scanner. Não usar upload de fotos do piloto em ambiente exposto. O pacote de staging não inclui Pillow.
 
 ## Bloqueios e etapas de saída
 
