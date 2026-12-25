@@ -1,0 +1,55 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gospel Cred • Orçamento e entregas</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:4vw;background:#f7f5eb;color:#153f34;font:18px/1.55 system-ui}header,section{border-radius:24px;padding:clamp(18px,4vw,40px);margin-bottom:22px;background:white}header{background:#103e33;color:#fff}header b{color:#f1ce86}h1,h2{font:normal 2em Georgia;margin:12px 0}h2{font-size:1.55em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}input,select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #698477;color:inherit;background:white}output{display:block;padding:18px;background:#e6f3ea;border-radius:14px;margin:18px 0}li{margin-bottom:14px}small{display:block;font-size:.9em}button{padding:12px 18px;color:white;background:#124c3d;border:0;border-radius:12px;font:inherit}@media print{section{break-inside:avoid}button{display:none}}
+</style>
+<header><b>GOSPEL CRED　 /　 PLANEJAMENTO</b><h1>Quanto reservar para o próximo passo?</h1>Valores em reais. Sem envio de dados. Edite os exemplos para calcular seu cenário.</header>
+<section><h2>01　Desenvolvimento</h2>
+<p>Meça somente créditos extras efetivamente debitados em uma semana representativa. Anote o saldo antes e depois, somando recargas ao saldo inicial. O uso incluído no plano pode variar por semana.</p>
+<div class="grid">
+<label>Plano atual por mês<input id="base" type="number" min="0" step=".01" placeholder="Informe seu preço"></label>
+<label>Extras usados na semana<input id="weekly" type="number" min="0" placeholder="Créditos"></label>
+<label>Extras ainda disponíveis<input id="stock" type="number" min="0" value="0"></label>
+<label>Plano para comparar<select id="pro"><option value="524.9">Pro Padrão</option><option value="999.9">Pro Mais uso</option><option value="2599.9">Pro Uso máximo</option></select></label></div>
+<output id="cost" aria-live="polite"></output>
+<small>Projeção de 30 dias. Pacotes dos prints de 125 por R$ 27,50 e 2.500 por R$ 499. Supõe compras repetidas permitidas. Os pacotes de 500 e 1.250 custam mais que 4 e 10 pequenos. A comparação com Pro assume, no melhor cenário, zero recargas no Pro. Desconsidere se o saldo vencer antes do período. Sem equivalência presumida entre tokens e créditos.</small></section>
+<section><h2>02　Assinaturas e caixa</h2>
+<p>Exemplo do primeiro ciclo, sem antecipar renovações. Inclua somente pessoas distintas com Pix liquidado, descontando cancelamentos e estornos.</p>
+<div class="grid">
+<label>Pagantes líquidos<input type="number" min="0" id="paid" value="2000"></label>
+<label>Meta de pagantes<input type="number" min="1" id="goal" value="2000"></label>
+<label>Recebido por pessoa (R$)<input type="number" min="0" step=".01" id="price" value="100"></label>
+<label>Cartões a emitir<input type="number" min="0" id="cards" value="2000"></label>
+<label>Tentativas de SMS<input type="number" min="0" id="sms"></label>
+<label>Custo por SMS (R$)<input type="number" min="0" step=".0001" id="rate"></label>
+<label>Verificações cobradas<input type="number" min="0" id="checks"></label>
+<label>Custo por verificação (R$)<input type="number" min="0" step=".0001" id="kyc"></label>
+<label>Tarifas Pix totais (R$)<input type="number" min="0" step=".01" id="pix"></label>
+<label>Demais custos (R$)<input type="number" min="0" step=".01" id="more"></label>
+<label>Reserva necessária (R$)<input type="number" min="0" step=".01" id="reserve"></label>
+<label>Capital adicional confirmado (R$)<input type="number" min="0" step=".01" id="capital" value="0"></label>
+</div><output id="cash" aria-live="polite"></output>
+<small>R$ 200 mil incluem até 2 mil cartões. Cada cartão excedente acrescenta R$ 30. A meta de pagantes é uma hipótese independente. Inclua em demais custos os serviços de verificação adicionais, tributos, comunicação, tecnologia, comissões, suporte e obrigações do período. Cada fornecedor pode cobrar por tentativa, entrega ou aprovação. Considere também pessoas que não converteram. Não conte capital vinculado a outra finalidade.</small>
+<p>O resultado serve à análise financeira. Não habilita crédito, pagamentos, emissão ou produção.</p></section>
+<section><h2>03　Um MVP utilizável por sprint</h2>
+<ol>
+<li><b>Entrada e design.</b> Inventário das telas, verde profundo, dourado em detalhes, fundo claro, tipografia ampliável e fotografias autorizadas da comunidade evangélica brasileira. Entregar entrada, cadastro e recuperação navegáveis. Validar contraste, leitor de tela, teclado e celular de 320 px com pessoas idosas.</li>
+<li><b>Autenticação.</b> Serviço de acesso com e-mail confirmado, telefone, reenvio limitado, autenticador, sessões e retomada. Aceite quando expiração, revogação e novo login funcionarem no ambiente de teste.</li>
+<li><b>Identidade.</b> Documentos, biometria facial e prova de vida em fluxo contratado. Retorno assinado, revisão humana e painel de pendências. Identidade aprovada não concede crédito.</li>
+<li><b>Assinatura.</b> Exibir benefício, preço, periodicidade, cancelamento e regra de devolução se a meta não for atingida. Gerar Pix de teste no gateway após verificações. Confirmar pelo servidor, deduplicar, reconciliar e testar expiração e estorno.</li>
+<li><b>Viabilidade.</b> Painel de pagantes únicos, estornos, receita líquida, custos, reservas e déficit. Testar pagamentos duplicados e queda abaixo da meta. Primeira cobrança real exige contrato, validação e autorização própria.</li>
+<li><b>Expansão.</b> Atualizar carteira, extrato, nanocrédito, cartões, atendimento, igrejas e gestão com os mesmos componentes. Testar APIs bancárias em sandbox. Produção depende de caixa, homologação, pareceres e aprovação explícita.</li>
+</ol>
+<p>Separar acesso, comunicações, identidade, assinaturas, conciliação e relatórios por contratos e eventos. Começar no portal modular existente, extraindo serviços independentes conforme houver necessidade operacional. Cada entrega deve ter demonstração, testes, métricas de consumo, documentação e caminho de reversão.</p>
+<button onclick="window.print()">Imprimir ou salvar PDF</button></section>
+<script>
+const el=id=>document.getElementById(id),v=id=>Math.max(0,Number(el(id).value)||0),money=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),empty=id=>el(id).value==='';
+function calculate(){
+const units=Math.ceil(Math.max(0,30*v('weekly')/7-v('stock'))/125),large=Math.floor(units/20)+(units%20===19?1:0),small=Math.max(0,units-large*20),extra=large*499+small*27.5;
+el('cost').textContent=empty('base')||empty('weekly')?'Informe mensalidade e consumo para comparar com '+money(v('pro'))+' por mês.':'Recargas estimadas de '+money(extra)+' ('+large+' × 2.500 e '+small+' × 125). Total com o plano atual de '+money(v('base')+extra)+'. '+(v('base')+extra<=v('pro')?'Manter o plano custa igual ou menos.':'O Pro só economiza se os extras nele ficarem abaixo de '+money(v('base')+extra-v('pro'))+'.');
+const fixed=200000+Math.max(0,v('cards')-2000)*30, gross=v('paid')*v('price'), net=gross+v('capital')-fixed-v('sms')*v('rate')-v('checks')*v('kyc')-v('pix')-v('more')-v('reserve');
+const missing=['sms','rate','checks','kyc','pix','more','reserve','paid','goal','price','cards','capital'].some(empty);
+el('cash').textContent='Receita bruta de '+money(gross)+'. Lote de '+money(fixed)+'. '+(missing?'Parcial de '+money(net)+'. Complete todos os campos para avaliar a meta.':(v('paid')>=v('goal')&&v('goal')>=1?'Meta numérica atingida. ':'Meta numérica pendente. ')+'Saldo após custos e reserva de '+money(net)+'.');
+}
+document.addEventListener('input',calculate);calculate()
+</script></html>
