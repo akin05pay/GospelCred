@@ -17,18 +17,21 @@
 <div class="tools"><button id="resize" aria-label="Alternar tamanho da letra">A+</button>
 {% if u %}<a href="/perfil" aria-label="Meu perfil">{% if u.avatar %}<img class="face" src="/foto" alt="">{% else %}{{u.name[0]|upper}}{% endif %}</a>{% call post('/sair') %}<button title="Encerrar todas as sessões">Sair</button>{% endcall %}{% endif %}
 </div></div></header>
-<div class="demo">Ambiente de teste • Use dados fictícios • Sem dinheiro real</div>
+<div class="demo">{% if config.TEMPORARY_DEMO %}Teste temporário • Use dados fictícios. A conta pode desaparecer quando o servidor mudar ou reiniciar.{% else %}Ambiente de teste • Use dados fictícios • Sem dinheiro real{% endif %}</div>
 <main class="portal"><div class="short"><a href="/transparencia">Transparência</a>{% if u %}<a href="/financeiro">Financeiro</a>{% endif %}</div>
 {% if u %}<div class="short"><a href="/">Início</a><a href="/perfil">Perfil</a><a href="/mensagens">Atendimento</a>{% if u.role=='cliente' %}<a href="/planos">Planos</a>{% endif %}</div>{% endif %}
 {% if view in ['entrar','cadastro','recuperar'] %}
 <div class="pair"><div class="welcome"><blockquote>“O Senhor é o meu pastor, nada me faltará.”</blockquote>Salmos 23:1</div>
 <section><h1>{{{'entrar':'A paz do Senhor!','cadastro':'Criar minha conta','recuperar':'Recuperar acesso'}[view]}}</h1>
+{% set demo=config.TEMPORARY_DEMO and view=='cadastro' %}
+{% if demo %}<p>Já preenchemos um exemplo. Anote o e-mail e escolha uma senha de teste que você nunca usou.</p>{% endif %}
+{% if config.TEMPORARY_DEMO and view=='entrar' %}<a class="row" href="/cadastro">Primeiro acesso? Criar conta temporária →</a>{% endif %}
 {% call post('/'+view) %}
 {% if view=='cadastro' %}
-{{field('name','Seu nome','text','','maxlength=70 minlength=2 autocomplete=name')}}
-{{field('phone','WhatsApp com DDD','tel','','autocomplete=tel')}}
+{{field('name','Seu nome','text','Rute Silva' if demo else '','maxlength=70 minlength=2 autocomplete=name')}}
+{{field('phone','WhatsApp com DDD','tel','11900000000' if demo else '','autocomplete=tel')}}
 {% endif %}
-{{field('email','E-mail','email','','autocomplete=username')}}
+{{field('email','E-mail','email','teste-'~demo_code()~'@example.invalid' if demo else '','autocomplete=username')}}
 {% if view=='recuperar' %}{{field('recovery','Código guardado no cadastro')}}{% endif %}
 {{field('password','Senha' if view=='entrar' else 'Nova senha (12 caracteres ou mais)','password','','autocomplete=current-password' if view=='entrar' else 'minlength=12 autocomplete=new-password')}}
 {% if view=='cadastro' %}
