@@ -17,15 +17,15 @@
 <div class="tools"><button id="resize" aria-label="Alternar tamanho da letra">A+</button>
 {% if u %}<a href="/perfil" aria-label="Meu perfil">{% if u.avatar %}<img class="face" src="/foto" alt="">{% else %}{{u.name[0]|upper}}{% endif %}</a>{% call post('/sair') %}<button title="Encerrar todas as sessões">Sair</button>{% endcall %}{% endif %}
 </div></div></header>
-<div class="demo">{% if config.TEMPORARY_DEMO %}Teste temporário • Use dados fictícios. A conta pode desaparecer quando o servidor mudar ou reiniciar.{% else %}Ambiente de teste • Use dados fictícios • Sem dinheiro real{% endif %}</div>
-<main class="portal"><div class="short"><a href="/transparencia">Transparência</a>{% if u %}<a href="/financeiro">Financeiro</a>{% endif %}</div>
+<div class="demo">{% if config.TEMPORARY_DEMO %}Conta temporária • Use dados fictícios.{% else %}Ambiente de teste • Use dados fictícios • Sem dinheiro real{% endif %}</div>
+<main class="portal">{% if u %}<div class="short"><a href="/transparencia">Transparência</a>{% if u %}<a href="/financeiro">Financeiro</a>{% endif %}</div>{% endif %}
 {% if u %}<div class="short"><a href="/">Início</a><a href="/perfil">Perfil</a><a href="/mensagens">Atendimento</a>{% if u.role=='cliente' %}<a href="/planos">Planos</a>{% endif %}</div>{% endif %}
 {% if view in ['entrar','cadastro','recuperar'] %}
-<div class="pair"><div class="welcome"><blockquote>“O Senhor é o meu pastor, nada me faltará.”</blockquote>Salmos 23:1</div>
-<section><h1>{{{'entrar':'A paz do Senhor!','cadastro':'Criar minha conta','recuperar':'Recuperar acesso'}[view]}}</h1>
+<div class="pair entry"><div class="welcome"><blockquote>“O Senhor é o meu pastor, nada me faltará.”</blockquote><cite>Salmos 23:1</cite></div>
+<section><span class="eyebrow">Área pessoal</span><h1>{{{'entrar':'A paz do Senhor!','cadastro':'Criar minha conta','recuperar':'Recuperar acesso'}[view]}}</h1>
 {% set demo=config.TEMPORARY_DEMO and view=='cadastro' %}
 {% if demo %}<p>Já preenchemos um exemplo. Anote o e-mail e escolha uma senha de teste que você nunca usou.</p>{% endif %}
-{% if config.TEMPORARY_DEMO and view=='entrar' %}<a class="row" href="/cadastro">Primeiro acesso? Criar conta temporária →</a>{% endif %}
+
 {% call post('/'+view) %}
 {% if view=='cadastro' %}
 {{field('name','Seu nome','text','Rute Silva' if demo else '','maxlength=70 minlength=2 autocomplete=name')}}
@@ -40,7 +40,7 @@
 {% endif %}
 {{submit({'entrar':'Entrar','cadastro':'Cadastrar gratuitamente','recuperar':'Alterar senha'}[view])}}{% endcall %}
 {% if view=='entrar' %}<button class="secondary pass" hidden data-mode="entrar">Entrar com chave de acesso</button>
-<a class="row" href="/cadastro">Criar conta de teste →</a><a class="row" href="/recuperar">Esqueci minha senha</a>
+<a class="row" href="/cadastro">Criar conta temporária →</a><a class="row" href="/recuperar">Esqueci minha senha</a><a class="row" href="/transparencia">Transparência</a>
 {% else %}<a class="row" href="/entrar">Já tenho conta</a>{% endif %}</section></div>
 {% elif view=='codigo' %}
 <section><h1>Guarde seu código</h1><p>Use este código uma única vez para recuperar sua conta. Guarde em local seguro. Ele só aparece agora.</p><code>{{code}}</code><a class="primary" href="/">Guardei o código • Continuar</a></section>
