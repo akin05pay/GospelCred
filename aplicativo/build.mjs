@@ -8,6 +8,8 @@ const files = [
   "style.css",
   "portal.css",
   "portal.js",
+  "onboarding.css",
+  "onboarding.js",
   "manifest.webmanifest",
   "icon.svg",
   "cartao.svg",

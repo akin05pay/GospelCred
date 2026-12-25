@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gospel Cred • Meu cadastro</title>
+    <link rel="stylesheet" href="/assets/style.css" />
+    <link rel="stylesheet" href="/assets/portal.css" />
+    <link rel="stylesheet" href="/assets/onboarding.css" />
+    <script defer src="/assets/onboarding.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><img src="/assets/icon.svg" alt="" />Gospel Cred</a
+        >
+        <button id="size">A+</button>
+      </div>
+    </header>
+    <div class="demo">
+      Homologação • Somente participantes autorizados • Sem dinheiro real
+    </div>
+    <main class="portal">
+      <p role="status" id="feedback" tabindex="-1">Verificando acesso…</p>
+      <div id="login" class="pair" hidden>
+        <div class="welcome">
+          <blockquote>“O Senhor é o meu pastor, nada me faltará.”</blockquote>
+          Salmos 23:1
+        </div>
+        <section>
+          <h1>A paz do Senhor!</h1>
+          <form id="credentials" method="post">
+            <label
+              >E-mail de teste<input
+                name="email"
+                type="email"
+                autocomplete="username"
+                required
+            /></label>
+            <label
+              >Senha de teste com 12 caracteres ou mais<input
+                name="password"
+                autocomplete="current-password"
+                type="password"
+                minlength="12"
+                required
+            /></label>
+            <button class="primary" value="login">Entrar</button
+            ><button value="signup">Criar conta</button>
+            <button value="recovery" formnovalidate>Recuperar acesso</button>
+          </form>
+        </section>
+      </div>
+      <div id="customer" hidden>
+        <div class="hello">
+          <h1>Meu cadastro</h1>
+          <button id="exit">Sair</button>
+        </div>
+        <div class="pair">
+          <div>
+            <section>
+              <h2>Meu progresso</h2>
+              <ol id="progress"></ol>
+              <form id="profile" method="post">
+                <label
+                  >Nome de teste<input
+                    name="name"
+                    required
+                    maxlength="70"
+                    minlength="2"
+                /></label>
+                <label
+                  ><input name="terms" type="checkbox" required /> Aceito
+                  participar da homologação. Usarei apenas dados de teste
+                  autorizados para verificar o cadastro, sem operações
+                  financeiras.</label
+                >
+                <button class="primary">Salvar</button>
+              </form>
+              <form id="phone" method="post">
+                <label
+                  >Celular autorizado com DDD<input
+                    type="tel"
+                    name="phone"
+                    required
+                /></label>
+                <button value="send">Pedir código por SMS</button>
+                <label
+                  >Código recebido<input
+                    inputmode="numeric"
+                    name="code"
+                    autocomplete="one-time-code"
+                /></label>
+                <button value="verify" class="primary">
+                  Confirmar telefone</button
+                ><button value="resend" id="resend">Reenviar</button>
+              </form>
+              <form id="factor" method="post">
+                <h2>Segunda etapa de segurança</h2>
+                <button type="button" id="enroll">
+                  Configurar autenticador
+                </button>
+                <p id="instruction"></p>
+                <label
+                  >Código do autenticador<input
+                    name="code"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    required /></label
+                ><button class="primary">Validar código</button>
+              </form>
+            </section>
+            <section>
+              <h2>Identidade</h2>
+              <p>
+                Use apenas o ambiente de testes autorizado. A verificação não
+                libera crédito.
+              </p>
+              <button id="verify" class="primary">Iniciar verificação</button
+              ><button id="refresh">Atualizar andamento</button>
+              <ul id="history"></ul>
+              <details>
+                <summary>Represento uma organização</summary>
+                <label>Identificador da organização<input id="org" /></label
+                ><button id="company">Verificar empresa ou igreja</button>
+              </details>
+            </section>
+          </div>
+          <div>
+            <section>
+              <h2>Notificações</h2>
+              <ul id="messages"></ul>
+              <form id="channels" method="post">
+                <p>
+                  Autorizo avisos de cadastro e segurança nos canais
+                  selecionados. Posso desmarcar quando quiser.
+                </p>
+                <label><input type="checkbox" name="sms" /> SMS</label
+                ><label
+                  ><input type="checkbox" name="whatsapp" /> WhatsApp</label
+                ><button>Salvar preferências</button>
+              </form>
+            </section>
+            <section>
+              <h2>Segurança</h2>
+              <ul id="sessions"></ul>
+              <ul id="events"></ul>
+            </section>
+            <section>
+              <details>
+                <summary>Área da equipe autorizada</summary>
+                <button id="integrations">Consultar integrações</button>
+                <ul id="services"></ul>
+                <label>Escopo autorizado<input id="scope" /></label
+                ><button id="queue">Consultar casos</button>
+                <ul id="cases"></ul>
+                <form id="review" method="post">
+                  <label>Caso<input name="id" required /></label>
+                  <label
+                    >Decisão<select name="decision">
+                      <option value="ESCALATED">Encaminhar</option>
+                      <option value="APPROVED">Aprovar cadastro</option>
+                      <option value="DECLINED">Recusar cadastro</option>
+                    </select></label
+                  >
+                  <label
+                    >Justificativa<select name="reason" required>
+                      <option value="">Selecione</option>
+                      <option value="MISSING_DATA">Dados incompletos</option>
+                      <option value="INCONSISTENCY">Inconsistência</option>
+                      <option value="POLICY">Política interna</option>
+                      <option value="CHECKS_COMPLETE">Análise concluída</option>
+                    </select></label
+                  ><button>Registrar decisão</button>
+                </form>
+              </details>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+[hidden] {
+  display: none !important;
+}
+#instruction,
+li {
+  overflow-wrap: anywhere;
+}
+.portal button,
+.portal select {
+  min-height: 48px;
+  max-width: 100%;
+  white-space: normal;
+}
+.portal li {
+  margin: 12px 0;
+}

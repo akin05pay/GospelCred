@@ -1,0 +1,43 @@
+name: Gospel Cred
+on:
+  push:
+    branches: [integracoes-gospel-cred]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r aplicativo/portal/requirements.txt
+      - run: pip install ruff==0.14.10 mypy==1.19.1 playwright==1.57.0 pip-audit==2.10.0 detect-secrets==1.5.0
+      - run: |
+          ruff check --isolated --select E9,F aplicativo/portal/{contracts,foundation,integrated,providers,test_integrated,browser_staging}.py
+          mypy --ignore-missing-imports aplicativo/portal/contracts.py
+          python -m unittest discover -s aplicativo/portal -p 'test_*.py'
+      - run: |
+          npm ci
+          npm test
+          cd aplicativo
+          npm ci
+          node --test src/*.test.js
+          npm run build
+      - run: |
+          playwright install --with-deps chromium
+          export CHROMIUM="$(python -c 'from playwright.sync_api import sync_playwright; print(sync_playwright().start().chromium.executable_path)')"
+          python aplicativo/portal/browser_staging.py
+      - run: |
+          detect-secrets scan --exclude-files '(dist/|package-lock.json|test_.*py)' > "$RUNNER_TEMP/result.json"
+          python -c 'import json,os,sys;sys.exit(bool(json.load(open(os.environ["RUNNER_TEMP"]+"/result.json"))["results"]))'
+      - run: pip-audit -r requirements.txt
+      - run: npm audit --audit-level=high && npm audit --prefix aplicativo --audit-level=high

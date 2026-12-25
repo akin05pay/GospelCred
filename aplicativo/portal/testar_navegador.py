@@ -25,9 +25,10 @@ if __name__ == "__main__":
         )
         base = "http://localhost:5180"
         p.goto(base + "/cadastro")
+        test_password = secrets.token_hex(16)
         for k, v in dict(
             email=secrets.token_hex(6) + "@example.invalid",
-            password="senha-teste-456",
+            password=test_password,
             phone="11912345678",
             name="Rute Silva",
         ).items():
@@ -46,7 +47,7 @@ if __name__ == "__main__":
         p.reload()
         assert "123,45" in p.inner_text("main")
         p.goto(base + "/perfil")
-        p.fill("#password", "senha-teste-456")
+        p.fill("#password", test_password)
         p.click(".pass")
         p.wait_for_url(base + "/")
         p.click('button:text("Sair")')

@@ -1,0 +1,7 @@
+# Segurança e privacidade
+
+Cada requisição autenticada valida o mesmo bearer em GET user do Auth antes de ler sub, sessão, exp e aal. O navegador só recebe cookie Secure, HttpOnly, SameSite Strict. Sem refresh persistente. A sessão exige login após expirar. A revogação de dispositivo vale no portal por session_id. A etiqueta de dispositivo representa um hash do navegador, sem atestar dispositivo confiável. O encerramento global no provedor ainda precisa de validação. Nunca delegar privilégios a user_metadata. Proteger o projeto Auth contra chamadas diretas e restringir redirect URLs.
+
+Acesso administrativo requer MFA e permissão explícita por escopo. Registrar revisões e leituras no histórico. Validar ainda MFA obrigatório para todos os caminhos sensíveis, limites distribuídos, recuperação, disponibilidade, redaction no provedor e análise independente. Segredos de TOTP são exibidos apenas no provisionamento. Não gravar corpos, URLs de sessão ou tokens nos logs.
+
+Proposta sujeita a validação jurídica para homologação com dados sintéticos. Expurgar contadores após 48 horas, sessões expiradas em 30 dias e dados de teste ao fim do ciclo. Avaliar auditoria e comprovantes de consentimento em 90 dias com o encarregado. Sem expurgo automático. Antes de dados reais definir bases legais por finalidade, direitos de acesso, correção e eliminação, transferências internacionais, retenção legal, operadores e plano de incidentes. Em incidente interromper envios, revogar credenciais, preservar trilha mínima e acionar responsáveis de segurança e privacidade.
