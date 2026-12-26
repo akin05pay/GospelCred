@@ -40,6 +40,9 @@ from werkzeug.exceptions import HTTPException
 
 env = os.environ
 COOKIE = "__Host-gc-access"
+# CA pública do Supabase: o pooler apresenta certificado assinado por ela,
+# que não consta da store do sistema. Mantém sslmode=verify-full.
+SUPABASE_CA_CERT = Path(__file__).with_name("prod-ca-2021.crt")
 
 
 def digest(s):
@@ -205,7 +208,8 @@ def create(engine=None, auth=None, didit=None, twilio=None):
             connect_args={
                 "prepare_threshold": None,
                 "sslmode": "verify-full",
-                "sslrootcert": env.get("PGSSLROOTCERT") or "system",
+                "sslrootcert": env.get("PGSSLROOTCERT")
+                or (str(SUPABASE_CA_CERT) if SUPABASE_CA_CERT.exists() else "system"),
                 "connect_timeout": 5,
             },
         )
@@ -237,6 +241,20 @@ def create(engine=None, auth=None, didit=None, twilio=None):
             if isinstance(e, IntegrityError)
             else 503
         )
+        if code == 503:
+            # Só a classe/SQLSTATE: a mensagem pode conter host e usuário.
+            cause = getattr(e, "orig", e)
+            print(
+                json.dumps(
+                    dict(
+                        event="app.unavailable",
+                        trace=getattr(g, "trace", None),
+                        route=request.endpoint,
+                        error=type(cause).__name__,
+                        sqlstate=getattr(cause, "sqlstate", None),
+                    )
+                )
+            )
         if getattr(request, "endpoint", None) in ("tw_hook", "didit_hook") and code in (
             400,
             403,
