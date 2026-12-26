@@ -653,7 +653,19 @@ def create(engine=None, auth=None, didit=None, twilio=None):
     def begin(kind, action):
         org = org_scope(kind)
         p = g.p
-        check(p.phone and p.consent and p.name and g.aal == "aal2", 403)
+        # Homologação inicial: e-mail confirmado + termos bastam quando
+        # IDENTITY_STAGING_RELAXED=yes (somente Preview). Sem a variável,
+        # a trava completa (telefone + autenticador) continua valendo.
+        relaxed = (
+            env.get("APP_ENV") == "staging"
+            and env.get("IDENTITY_STAGING_RELAXED") == "yes"
+        )
+        check(
+            p.consent
+            and p.name
+            and (relaxed or (p.phone and g.aal == "aal2")),
+            403,
+        )
         quota("identity:" + p.id, 3, 86400)
         lock()
         prior = active(kind, org)
